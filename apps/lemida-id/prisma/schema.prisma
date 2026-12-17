@@ -9,35 +9,101 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url = env("DATABASE_URL")
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id              String    @id    @default(uuid())
-  first_name      String    
-  last_name       String
-  email           String    @unique
-  password        String
-  phone           String?
-  email_verified  Boolean   @default(false)
-  is_active       Boolean   @default(true)
-  created_at      DateTime  @default(now())
-  updated_at      DateTime  @updatedAt
+  id             String   @id @default(uuid())
+  first_name     String
+  last_name      String
+  email          String   @unique
+  password       String
+  phone          String?
+  email_verified Boolean  @default(false)
+  is_active      Boolean  @default(true)
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
 
   access_codes UserAccessesCode[]
+  user_roles   UserRole[]
+  user_courses UserCourse[]
 }
 
 model UserAccessesCode {
-  id              String   @id @default(uuid())
-  code            String
-  user_id         String
-  used            Boolean  @default(false)
-  created_at      DateTime @default(now())
-  updated_at      DateTime @updatedAt
-  expires_at      DateTime
+  id         String   @id @default(uuid())
+  code       String
+  user_id    String
+  used       Boolean  @default(false)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  expires_at DateTime
 
   user User @relation(fields: [user_id], references: [id])
 
   @@index([user_id])
 }
 
+model Institution {
+  id           String   @id @default(uuid())
+  name         String
+  cnpj         String   @unique
+  zip_code     String?
+  street       String?
+  number       String?
+  complement   String?
+  neighborhood String?
+  city         String?
+  state        String?
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  user_roles UserRole[]
+  courses    Course[]
+
+  @@map("institutions")
+}
+
+model UserRole {
+  id             String   @id @default(uuid())
+  user_id        String
+  institution_id String
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  user        User        @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  institution Institution @relation(fields: [institution_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, institution_id])
+  @@index([user_id])
+  @@index([institution_id])
+  @@map("user_roles")
+}
+
+model Course {
+  id             String   @id @default(uuid())
+  name           String
+  institution_id String   @unique
+  is_active      Boolean  @default(true)
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  institution  Institution   @relation(fields: [institution_id], references: [id], onDelete: Cascade)
+  user_courses UserCourse[]
+
+  @@index([institution_id])
+}
+
+model UserCourse {
+  id         String   @id @default(uuid())
+  user_id    String
+  course_id  String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  user   User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [course_id], references: [id])
+
+  @@unique([user_id, course_id])
+  @@index([user_id])
+  @@index([course_id])
+}
