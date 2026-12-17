@@ -3,6 +3,7 @@ import cors from "cors";
 import authRouter from './routes/auth.routes.js';
 import accessesCodeRouter from './routes/userAccessesCode.routes.js';
 import userRoleRouter from "./routes/userRole.routes.js";
+import storageRoutes from "./routes/storage.routes.js";
 import dataCourseRouter from "./routes/dataCourse.routes.js";
 import stepContentRouter from "./routes/stepContent.routes.js";
 
@@ -13,6 +14,7 @@ app.use(express.json());
 app.use("/auth", authRouter);
 app.use("/accessesCodeRouter", accessesCodeRouter);
 app.use("/userRoleRouter", userRoleRouter);
+app.use("/storage", storageRoutes);
 app.use("/dataCourse", dataCourseRouter);
 app.use("/stepContent", stepContentRouter);
 
