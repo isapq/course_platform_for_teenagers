@@ -8,7 +8,7 @@ import {
     Modal
 } from "@mui/material"
 import Image from "next/image";
-import { Loading } from "../components/loading";
+import { Loading } from "../components/Loading";
 import { useModal } from "../components/modal";
 import { useState } from "react";
 import { useRouter } from "next/navigation";

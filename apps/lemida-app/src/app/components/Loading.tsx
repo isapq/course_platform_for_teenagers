@@ -28,7 +28,6 @@ export function Loading() {
                 justifyContent: "center",
             }}
         >
-            {/* Área das camadas */}
             <Box
                 sx={{
                     position: "relative",
@@ -49,7 +48,6 @@ export function Loading() {
                     }}
                 />
 
-                {/* CAMADA 2 — PERSONAGEM */}
                 <Box
                     sx={{
                         position: "absolute",
