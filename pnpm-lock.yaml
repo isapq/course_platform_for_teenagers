@@ -32,6 +32,9 @@ importers:
       '@mui/material-nextjs':
         specifier: ^9.1.1
         version: 9.1.1(@emotion/react@11.14.0)(@types/react@19.2.17)(next@16.2.10)(react@19.2.4)
+      '@tanstack/react-query':
+        specifier: ^5.108.0
+        version: 5.108.0(@types/react@19.2.17)(react@19.2.4)
       axios:
         specifier: ^1.18.1
         version: 1.18.1
@@ -1442,6 +1445,24 @@ packages:
     resolution: {integrity: sha512-JQ5TuMi45Owi4/BIMAJBoSQoOJu12oOk/gADqlcUL9JEdHB8vyjUSsxqeNXnmXHjYKMi2WcYtezGEEhqUI/E2g==}
     dependencies:
       tslib: 2.8.1
+    dev: false
+
+  /@tanstack/query-core@5.108.0:
+    resolution: {integrity: sha512-X9zJUtEV/0D2q9pmGS/Bza8S4bNovSBhZOtdhtu0fzsHwizC6C+Eh/q5CX3MQBchsRMrirWVQmv7Fp4OStzV9g==}
+    dev: false
+
+  /@tanstack/react-query@5.108.0(@types/react@19.2.17)(react@19.2.4):
+    resolution: {integrity: sha512-DpMbB8pVorEZcsHRa0Z13KQGfmndqvJbuLy9h+xfP8XpuEZBOxzq+QfXGonQ0fAgRSWhc+QsfoRETSTWxAEAVw==}
+    peerDependencies:
+      '@types/react': ^18 || ^19
+      react: ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+    dependencies:
+      '@tanstack/query-core': 5.108.0
+      '@types/react': 19.2.17
+      react: 19.2.4
     dev: false
 
   /@turbo/darwin-64@2.10.4:
