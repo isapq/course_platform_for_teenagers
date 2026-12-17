@@ -6,7 +6,7 @@ const palette = {
         main: "#5CA3FF",
     },
     background: {
-        default: "#ADD0FF",
+        default: "#fdfdfd",
         paper: '#FFFFFF',
     },
     text: {
