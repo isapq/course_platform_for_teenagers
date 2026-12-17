@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Roboto } from "next/font/google";
 import { ModalProvider } from "./components/modal";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { QueryProvider } from "@/providers/QueryProvider";
 import "./globals.css";
 
 import AppProvider from "@/providers/AppProvider";
@@ -38,13 +39,15 @@ export default function RootLayout({
       className={roboto.className}
     >
       <body>
-        <ModalProvider>
-          <AuthProvider>
-            <AppProvider>
-              {children}
-            </AppProvider>
-          </AuthProvider>
-        </ModalProvider>
+        <QueryProvider>
+          <ModalProvider>
+            <AuthProvider>
+              <AppProvider>
+                {children}
+              </AppProvider>
+            </AuthProvider>
+          </ModalProvider>
+        </QueryProvider>
       </body>
     </html>
   );
