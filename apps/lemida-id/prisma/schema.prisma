@@ -125,6 +125,9 @@ model Steps {
   course_item CourseItems @relation(fields: [course_item_id], references: [id], onDelete: Cascade)
   
   step_contents StepContent[]
+
+  stepProgress StepProgress[]
+  interactions  Interaction[]
   
   @@index([course_id])
   @@index([course_item_id])
@@ -146,6 +149,7 @@ model UserCourse {
   @@index([course_id])
   @@map("user_course")
 }
+
 
 enum StepContentType {
   reading
@@ -174,4 +178,42 @@ model StepContent {
 
   @@index([step_id, index_tab, order])
   @@map("step_content")
+}
+
+model StepProgress {
+  id         String   @id @default(uuid())
+  step_id    String
+  user_id    String
+
+  step       Steps    @relation(fields: [step_id], references: [id], onDelete: Cascade)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@unique([step_id, user_id])
+  @@index([user_id])
+  @@map("step_progress")
+}
+
+enum ActionType {
+  finish_step
+  logged_in
+  logged_out
+  finish_level
+}
+
+model Interaction {
+  id         String     @id @default(uuid())
+  step_id    String
+  user_id    String
+  action     ActionType
+
+  step       Steps      @relation(fields: [step_id], references: [id], onDelete: Cascade)
+
+  created_at DateTime   @default(now())
+  updated_at DateTime   @updatedAt
+
+  @@index([step_id, created_at])
+  @@index([user_id, created_at])
+  @@map("interactions")
 }
