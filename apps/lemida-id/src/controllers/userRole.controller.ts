@@ -8,6 +8,12 @@ export class UserRoleController {
         try {
             const { user_id } = req.query;
 
+            if (typeof user_id !== "string" || !user_id.trim()) {
+                return res.status(400).json({
+                    message: "O user_id é obrigatório."
+                });
+            }
+
             const roleAndData = await this.userRoleService.findRole(user_id);
 
             return res.status(200).json(roleAndData);
