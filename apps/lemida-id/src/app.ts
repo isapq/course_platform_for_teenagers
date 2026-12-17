@@ -5,6 +5,7 @@ import accessesCodeRouter from './routes/userAccessesCode.routes.js';
 import userRoleRouter from "./routes/userRole.routes.js";
 import dataCourseRouter from "./routes/dataCourse.routes.js";
 import stepContentRouter from "./routes/stepContent.routes.js";
+import stepProgressRouter from "./routes/stepProgress.routes.js";
 
 const app = express();
 
@@ -15,5 +16,6 @@ app.use("/accessesCodeRouter", accessesCodeRouter);
 app.use("/userRoleRouter", userRoleRouter);
 app.use("/dataCourse", dataCourseRouter);
 app.use("/stepContent", stepContentRouter);
+app.use("/stepProgress", stepProgressRouter);
 
 export default app;
