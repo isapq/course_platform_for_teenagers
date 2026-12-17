@@ -27,6 +27,7 @@ model User {
   access_codes UserAccessesCode[]
   user_roles   UserRole[]
   user_courses UserCourse[]
+  @@map("user")
 }
 
 model UserAccessesCode {
@@ -41,6 +42,7 @@ model UserAccessesCode {
   user User @relation(fields: [user_id], references: [id])
 
   @@index([user_id])
+  @@map("user_accesses_code")
 }
 
 model Institution {
@@ -92,6 +94,7 @@ model Course {
   course_items CourseItems[]
 
   @@index([institution_id])
+  @@map("course")
 }
 
 model CourseItems {
@@ -107,6 +110,7 @@ model CourseItems {
   steps  Steps[]
 
   @@index([course_id])
+  @@map("course_items")
 }
 
 model Steps {
@@ -120,8 +124,11 @@ model Steps {
 
   course_item CourseItems @relation(fields: [course_item_id], references: [id], onDelete: Cascade)
   
+  step_contents StepContent[]
+  
   @@index([course_id])
   @@index([course_item_id])
+  @@map("steps")
 }
 
 model UserCourse {
@@ -137,4 +144,34 @@ model UserCourse {
   @@unique([user_id, course_id])
   @@index([user_id])
   @@index([course_id])
+  @@map("user_course")
+}
+
+enum StepContentType {
+  reading
+  writing
+  video
+  image
+  check
+  spacing
+}
+
+model StepContent {
+  id               String          @id @default(uuid())
+  step_id          String
+  text             String
+  content          String?         @db.Text
+  type             StepContentType
+  index_tab        Int             @default(1)
+  order            Int
+  label            String?         @db.Text
+  input_size       String?         @db.Text
+
+  step Steps @relation(fields: [step_id], references: [id], onDelete: Cascade)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([step_id, index_tab, order])
+  @@map("step_content")
 }
