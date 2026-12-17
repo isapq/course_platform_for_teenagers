@@ -1,4 +1,5 @@
 import { StepContentService } from "../services/stepContent.service.js";
+import { Request, Response } from "express";
 
 export class StepContentController {
 
@@ -7,6 +8,12 @@ export class StepContentController {
     async findStepContent(req: Request, res: Response) {
 
         const { step_id } = req.query;
+
+        if (typeof step_id !== "string" || !step_id.trim()) {
+            return res.status(400).json({
+                message: "O step_id é obrigatório."
+            });
+        }
 
         try {
             const dataStepContent = await this.stepContentService.findStepContent(step_id);

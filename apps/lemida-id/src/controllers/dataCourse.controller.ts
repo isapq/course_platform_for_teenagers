@@ -9,6 +9,12 @@ export class DataCourseController {
 
         const { course_id } = req.query;
 
+        if (typeof course_id !== "string" || !course_id.trim()) {
+            return res.status(400).json({
+                message: "O course_id é obrigatório."
+            });
+        }
+
         try {
             const dataCourse = await this.dataCourseService.findDataCourse(course_id);
 
