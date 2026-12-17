@@ -2,7 +2,9 @@
   "name": "course_platform_for_teenagers",
   "private": true,
   "packageManager": "pnpm@8.15.9",
-  "scripts": {},
+  "scripts": {
+    "dev": "pnpm --filter lemida-id --filter lemida-app --parallel run dev"
+  },
   "devDependencies": {
     "lodash": "^4.18.1",
     "turbo": "^2.10.4"
