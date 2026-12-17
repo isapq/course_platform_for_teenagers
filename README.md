@@ -36,40 +36,42 @@ O repositório reúne duas aplicações:
 | [`lemida-id`](apps/lemida-id) | API de contas, cursos, progresso e arquivos | [README da API](apps/lemida-id/README.md) |
 
 ## 🎬 Demonstração
-
 <p align="center">
-  <img src="docs/assets/login.gif" width="760" alt="Demonstração da tela de login da Lemida" />
+  <img width="800" alt="Login — Lemida" src="https://github.com/user-attachments/assets/a784a699-76a2-4750-9e66-48628942bb81" />
 </p>
 
 <p align="center">
-  <sub>Autenticação e entrada na plataforma.</sub>
+  <strong>01 · Autenticação</strong><br />
+  <sub>Entrada na plataforma e acesso à experiência de aprendizagem.</sub>
+</p>
+
+<br />
+
+<p align="center">   <img width="800" alt="Navegação da Home até Aprendizado — Lemida" src="https://github.com/user-attachments/assets/013a59fa-e60e-48e0-8f51-ce1d87b70a33" /> </p>
+
+<p align="center">   <strong>02 · Navegação pela plataforma</strong><br />   <sub>Da página inicial até a trilha de aprendizagem.</sub> </p>
+
+<br />
+
+<p align="center">
+  <img width="800" alt="Navegação dentro da lição — Lemida" src="https://github.com/user-attachments/assets/2e093473-4525-44b8-9f0a-6dd33a9d90b3" />
 </p>
 
 <p align="center">
-  <img src="docs/assets/fluxo-home-ate-aprendizado.gif" width="760" alt="Demonstração da navegação da página inicial até a trilha de aprendizado" />
+  <strong>03 · Experiência de aprendizagem</strong><br />
+  <sub>Navegação entre conteúdos e etapas de uma lição.</sub>
+</p>
+
+<br />
+
+<p align="center">
+  <img width="800" alt="Cadastro de usuário — Lemida" src="https://github.com/user-attachments/assets/712d04d0-74c0-4dcb-ac87-4987cf7ace0c" />
 </p>
 
 <p align="center">
-  <sub>Navegação da página inicial até a trilha de aprendizagem.</sub>
+  <strong>04 · Criação de conta</strong><br />
+  <sub>Fluxo de cadastro de novos usuários na plataforma.</sub>
 </p>
-
-<p align="center">
-  <img src="docs/assets/fluxo-dentro-da-licao.gif" width="760" alt="Demonstração da navegação e interação dentro de uma lição" />
-</p>
-
-<p align="center">
-  <sub>Experiência de navegação dentro de uma lição.</sub>
-</p>
-
-<p align="center">
-  <img src="docs/assets/cadastro.gif" width="760" alt="Demonstração do fluxo de cadastro da Lemida" />
-</p>
-
-<p align="center">
-  <sub>Fluxo de criação de conta.</sub>
-</p>
-
-> Os GIFs devem ser mantidos em `docs/assets/`, conforme a organização dos arquivos de demonstração. As imagens ilustram a interface e não representam, por si só, a validação de todos os fluxos de negócio.
 
 ## 🧭 Jornada do aluno
 
