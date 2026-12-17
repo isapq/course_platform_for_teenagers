@@ -29,6 +29,7 @@ import axios from "axios";
 import { useCreateAccessesCode } from "@/hooks/useCreateAccessesCode";
 import { useValidateAccessesCode } from "@/hooks/useValidateAccessesCode";
 import { useAuth } from "@/hooks/useAuth";
+import LoginRedirect from "./LoginRedirect";
 
 export default function LoginPage() {
     const [ email, setEmail ] = useState('');
@@ -70,15 +71,13 @@ export default function LoginPage() {
                 return
             }
         } catch (error) {
-            console.log(error);
-
             if (axios.isAxiosError(error)) {
                 openModal(
                     error.response?.data.message ?? "Erro ao realizar login.",
                     "error"
                 )
             } else {
-                openModal(`Erro: ${error}`, "error")
+                openModal("Erro ao tentar fazer o login.", "error")
             }
         }
 
@@ -117,19 +116,18 @@ export default function LoginPage() {
 
             openModal("Cadastro realizado com sucesso!");
 
-            console.log(user);
+            const auth = await login(email.trim(), password);
 
             if (user) {
                 setFirstName("");
                 setLastName("");
                 setEmail("");
                 setPassword("");
-                router.push("/")
+                loginContext(auth);
+                router.replace("/")
             }
         } catch (error) {
-            console.log(error);
-
-            openModal(`Erro: ${error}`, "error");
+            openModal("Erro ao tentar fazer o cadastro.", "error");
         }
 
         setIsLoading(false);
@@ -143,7 +141,6 @@ export default function LoginPage() {
         try {
             if (email.trim() === '') {
                 openModal('Preencha o campo de e-mail.', "error");
-                setIsLoading(true);
                 return
             };
 
@@ -165,9 +162,9 @@ export default function LoginPage() {
                 );
             }
             setEmail("");
-        }
-
-        setIsLoading(false);
+        } finally {
+            setIsLoading(false);
+        };
     }
 
     const handleValideteAccessesCode = async () => {
@@ -209,270 +206,272 @@ export default function LoginPage() {
     }
 
     return (
-        <Box
-            sx={loginContainerSx}
-        >
+        <LoginRedirect>
             <Box
-                sx={loginCardSx}
+                sx={loginContainerSx}
             >
-                {isLoading && (
-                    <Box
-                        sx={{
-                            width: "100%",
-                            height: "100%",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            marginLeft: {
-                                md: "120px"
-                            }
-                        }}
-                    >
-                        <Loading />
-                    </Box>
-                )}
-
                 <Box
-                    sx={loginFormSx}
+                    sx={loginCardSx}
                 >
-                    {isRegister && !isLoading && (
-                        <TextField
-                            label="Primeiro nome"
-                            sx={loginFieldSx}
-                            value={firstName}
-                            onChange={(e) => setFirstName(e.target.value)}
-                        />
-                    )}
-
-                    {isRegister && !isLoading && (
-                        <TextField
-                            label="Segundo nome"
-                            sx={loginFieldSx}
-                            value={lastName}
-                            onChange={(e) => setLastName(e.target.value)}
-                        />
-                    )}
-
-                    {!isLoading && (
-                        <TextField
-                            label="E-mail"
+                    {isLoading && (
+                        <Box
                             sx={{
-                                ...loginFieldSx, 
-                                ...(isInsertCode && {
-                                    marginLeft: {
-                                        xs: "0%",
-                                        md: "190%",
-                                    },
-                                    marginTop: {
-                                        xs: "50%"
-                                    }
-                                }),
-                            }}
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                        />
-                    )}
-
-                    {!isLoading && !isForgotPasswor && (
-                        <TextField
-                            label="Senha"
-                            type="password"
-                            sx={loginFieldSx}
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                        />
-                    )}
-
-                    {!isRegister && !isLoading && !isForgotPasswor && (
-                        <Button
-                            sx={loginButtonSx}
-                            onClick={handleLogin}
-                        >
-                            Entrar
-                        </Button>
-                    )}
-
-                    {isRegister && !isLoading && (
-                        <Button
-                            sx={loginButtonSx}
-                            onClick={handleRegister}
-                        >
-                            Seguir com cadastro
-                        </Button>
-                    )}
-
-                    {isForgotPasswor && !isLoading && !isInsertCode && (
-                        <Button
-                            sx={loginButtonSx}
-                            onClick={handleCreateAccessesCode}
-                        >
-                            Recuperar senha
-                        </Button>
-                    )}
-
-                    {!isLoading && !isForgotPasswor && (
-                        <Button
-                            sx={loginButtonSx}
-                            onClick={() => {
-                                setIsRegister(!isRegister);
-                                setEmail("");
-                                setPassword("");
-                            }}
-                        >
-                            {isRegister ?
-                            'Retornar para login'
-                            : 'Cadastrar-se'
-                            }
-                        </Button>
-                    )}
-                    
-
-                    {!isRegister && !isLoading && !isInsertCode && (
-                        <Typography
-                            sx={forgotPasswordTextSx}
-                            onClick={(e) => {
-                                setIsForgotPasswor(!isForgotPasswor);
-                                setEmail("");
-                            }}
-                        >
-                            {isForgotPasswor ?
-                            'Voltar para login...'
-                            : 'esqueci a senha'}
-                        </Typography>
-                    )}
-
-                    {isInsertCode && !isLoading && (
-                        <TextField
-                            label="Código"
-                            sx={{
-                                ...loginFieldSx,
+                                width: "100%",
+                                height: "100%",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
                                 marginLeft: {
-                                    md: "190%"
-                                },
-                            }}
-                            value={code}
-                            onChange={(e) => setCode(e.target.value)}
-                        />
-                    )}
-
-                    {isInsertCode && !isLoading && (
-                        <Button
-                            sx={{
-                                ...loginButtonSx,
-                                marginLeft: {
-                                    md: "190%"
+                                    md: "120px"
                                 }
                             }}
-                            onClick={handleValideteAccessesCode}
                         >
-                            Validar
-                        </Button>
+                            <Loading />
+                        </Box>
                     )}
 
-                    {isInsertCode && !isLoading && (
-                        <Button
-                            sx={{
-                                ...loginButtonSx,
-                                marginLeft: {
-                                    md: "190%"
-                                }
-                            }}
-                            onClick={() => {
-                                setIsInsertCode(false); 
-                                setIsForgotPasswor(false);
-                                setEmail("");
-                            }}
-                        >
-                            Voltar
-                        </Button>
-                    )}
-                </Box>
-
-                {!isLoading && (
                     <Box
-                        sx={loginHeroSx}
+                        sx={loginFormSx}
                     >
-                        {!isForgotPasswor && (
-                            <Box
-                                sx={{
-                                    width: {
-                                        xs: 350,
-                                        md: 311,
-                                    },
-                                }}
-                            >
-                                <Image
-                                    src="/images/povo_posicao_3_sem_fundo.png"
-                                    alt="logo povo azul"
-                                    width={311}
-                                    height={207}
-                                    style={{
-                                        width: '100%',
-                                        height: 'auto',
-                                    }}
-                                />
-                            </Box>
+                        {isRegister && !isLoading && (
+                            <TextField
+                                label="Primeiro nome"
+                                sx={loginFieldSx}
+                                value={firstName}
+                                onChange={(e) => setFirstName(e.target.value)}
+                            />
                         )}
 
-                        {!isForgotPasswor && (
-                            <Box
-                                sx={{
-                                    width: {
-                                        xs: 300,
-                                        md: 260,
-                                    },
-                                }}
-                            >
-                                <Image
-                                    src="/images/lemida_sem_fundo.svg"
-                                    alt="logo lemida" 
-                                    width={260}
-                                    height={88}
-                                    style={{
-                                        marginTop: "-55px",
-                                        width: '100%',
-                                        height: 'auto',
-                                    }}
-                                />
-                            </Box>
+                        {isRegister && !isLoading && (
+                            <TextField
+                                label="Segundo nome"
+                                sx={loginFieldSx}
+                                value={lastName}
+                                onChange={(e) => setLastName(e.target.value)}
+                            />
                         )}
 
-                        {isForgotPasswor && !isInsertCode && (
-                            <Box
+                        {!isLoading && (
+                            <TextField
+                                label="E-mail"
                                 sx={{
-                                    width: {
-                                        xs: 350,
-                                        md: 350,
-                                    },
-                                    marginTop: {
-                                        md: 5
-                                    }
+                                    ...loginFieldSx, 
+                                    ...(isInsertCode && {
+                                        marginLeft: {
+                                            xs: "0%",
+                                            md: "190%",
+                                        },
+                                        marginTop: {
+                                            xs: "50%"
+                                        }
+                                    }),
+                                }}
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                            />
+                        )}
+
+                        {!isLoading && !isForgotPasswor && (
+                            <TextField
+                                label="Senha"
+                                type="password"
+                                sx={loginFieldSx}
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                            />
+                        )}
+
+                        {!isRegister && !isLoading && !isForgotPasswor && (
+                            <Button
+                                sx={loginButtonSx}
+                                onClick={handleLogin}
+                            >
+                                Entrar
+                            </Button>
+                        )}
+
+                        {isRegister && !isLoading && (
+                            <Button
+                                sx={loginButtonSx}
+                                onClick={handleRegister}
+                            >
+                                Seguir com cadastro
+                            </Button>
+                        )}
+
+                        {isForgotPasswor && !isLoading && !isInsertCode && (
+                            <Button
+                                sx={loginButtonSx}
+                                onClick={handleCreateAccessesCode}
+                            >
+                                Recuperar senha
+                            </Button>
+                        )}
+
+                        {!isLoading && !isForgotPasswor && (
+                            <Button
+                                sx={loginButtonSx}
+                                onClick={() => {
+                                    setIsRegister(!isRegister);
+                                    setEmail("");
+                                    setPassword("");
                                 }}
                             >
-                                <Image
-                                    src="/images/povo_posicao_6_sem_fundo.png"
-                                    alt="polvo assustado" 
-                                    width={350}
-                                    height={150}
-                                    style={{
-                                        marginTop: "-55px",
-                                        width: '100%',
-                                        height: 'auto',
-                                    }}
-                                />
-                            </Box>
+                                {isRegister ?
+                                'Retornar para login'
+                                : 'Cadastrar-se'
+                                }
+                            </Button>
                         )}
-                    
-                        {!isForgotPasswor && (
+                        
+
+                        {!isRegister && !isLoading && !isInsertCode && (
                             <Typography
-                                sx={quoteTextSx}
+                                sx={forgotPasswordTextSx}
+                                onClick={(e) => {
+                                    setIsForgotPasswor(!isForgotPasswor);
+                                    setEmail("");
+                                }}
                             >
-                            '"a educação tem raízes amargas, mas os seus frutos são doces" -Aristóteles'
+                                {isForgotPasswor ?
+                                'Voltar para login...'
+                                : 'esqueci a senha'}
                             </Typography>
                         )}
+
+                        {isInsertCode && !isLoading && (
+                            <TextField
+                                label="Código"
+                                sx={{
+                                    ...loginFieldSx,
+                                    marginLeft: {
+                                        md: "190%"
+                                    },
+                                }}
+                                value={code}
+                                onChange={(e) => setCode(e.target.value)}
+                            />
+                        )}
+
+                        {isInsertCode && !isLoading && (
+                            <Button
+                                sx={{
+                                    ...loginButtonSx,
+                                    marginLeft: {
+                                        md: "190%"
+                                    }
+                                }}
+                                onClick={handleValideteAccessesCode}
+                            >
+                                Validar
+                            </Button>
+                        )}
+
+                        {isInsertCode && !isLoading && (
+                            <Button
+                                sx={{
+                                    ...loginButtonSx,
+                                    marginLeft: {
+                                        md: "190%"
+                                    }
+                                }}
+                                onClick={() => {
+                                    setIsInsertCode(false); 
+                                    setIsForgotPasswor(false);
+                                    setEmail("");
+                                }}
+                            >
+                                Voltar
+                            </Button>
+                        )}
                     </Box>
-                )}
+
+                    {!isLoading && (
+                        <Box
+                            sx={loginHeroSx}
+                        >
+                            {!isForgotPasswor && (
+                                <Box
+                                    sx={{
+                                        width: {
+                                            xs: 350,
+                                            md: 311,
+                                        },
+                                    }}
+                                >
+                                    <Image
+                                        src="/images/povo_posicao_3_sem_fundo.png"
+                                        alt="logo povo azul"
+                                        width={311}
+                                        height={207}
+                                        style={{
+                                            width: '100%',
+                                            height: 'auto',
+                                        }}
+                                    />
+                                </Box>
+                            )}
+
+                            {!isForgotPasswor && (
+                                <Box
+                                    sx={{
+                                        width: {
+                                            xs: 300,
+                                            md: 260,
+                                        },
+                                    }}
+                                >
+                                    <Image
+                                        src="/images/lemida_sem_fundo.svg"
+                                        alt="logo lemida" 
+                                        width={260}
+                                        height={88}
+                                        style={{
+                                            marginTop: "-55px",
+                                            width: '100%',
+                                            height: 'auto',
+                                        }}
+                                    />
+                                </Box>
+                            )}
+
+                            {isForgotPasswor && !isInsertCode && (
+                                <Box
+                                    sx={{
+                                        width: {
+                                            xs: 350,
+                                            md: 350,
+                                        },
+                                        marginTop: {
+                                            md: 5
+                                        }
+                                    }}
+                                >
+                                    <Image
+                                        src="/images/povo_posicao_6_sem_fundo.png"
+                                        alt="polvo assustado" 
+                                        width={350}
+                                        height={150}
+                                        style={{
+                                            marginTop: "-55px",
+                                            width: '100%',
+                                            height: 'auto',
+                                        }}
+                                    />
+                                </Box>
+                            )}
+                        
+                            {!isForgotPasswor && (
+                                <Typography
+                                    sx={quoteTextSx}
+                                >
+                                '"a educação tem raízes amargas, mas os seus frutos são doces" -Aristóteles'
+                                </Typography>
+                            )}
+                        </Box>
+                    )}
+                </Box>
             </Box>
-        </Box>
+        </LoginRedirect>
     );
 }

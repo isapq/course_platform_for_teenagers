@@ -1,4 +1,3 @@
-// box(s)
 export const loginContainerSx = {
     background: "radial-gradient(#002C66, #2885FF)",
     width: "100%",
@@ -58,8 +57,6 @@ export const loginHeroSx = {
         md: 2
     }
 };
-
-// demais componentes
 
 export const loginFieldSx = {
   width: {
