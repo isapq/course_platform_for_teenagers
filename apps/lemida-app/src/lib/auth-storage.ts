@@ -10,6 +10,10 @@ export function saveAuth(auth: AuthData) {
 }
 
 export function getAuth(): AuthData | null {
+    if (typeof window === "undefined") {
+        return null;
+    }
+    
     const auth = localStorage.getItem(AUTH_KEY);
 
     if (!auth) {
