@@ -82,15 +82,46 @@ model UserRole {
 model Course {
   id             String   @id @default(uuid())
   name           String
-  institution_id String   @unique
+  institution_id String
   is_active      Boolean  @default(true)
   created_at     DateTime @default(now())
   updated_at     DateTime @updatedAt
 
   institution  Institution   @relation(fields: [institution_id], references: [id], onDelete: Cascade)
   user_courses UserCourse[]
+  course_items CourseItems[]
 
   @@index([institution_id])
+}
+
+model CourseItems {
+  id         String   @id @default(uuid())
+  phase      String
+  title      String
+  image      String
+  course_id  String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  course Course  @relation(fields: [course_id], references: [id])
+  steps  Steps[]
+
+  @@index([course_id])
+}
+
+model Steps {
+  id             String   @id @default(uuid())
+  course_id      String?
+  course_item_id String
+  title          String
+  route          String
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  course_item CourseItems @relation(fields: [course_item_id], references: [id], onDelete: Cascade)
+  
+  @@index([course_id])
+  @@index([course_item_id])
 }
 
 model UserCourse {
