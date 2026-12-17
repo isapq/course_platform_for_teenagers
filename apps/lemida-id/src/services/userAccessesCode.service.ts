@@ -1,4 +1,4 @@
-import { UserAccessesCodeRepository } from "../repositories/UserAccessesCode.repository.js";
+import { UserAccessesCodeRepository } from "../repositories/userAccessesCode.repository.js";
 import { UserRepository } from "../repositories/user.repository.js";
 
 export class userAccessesCodeService {
