@@ -5,9 +5,21 @@ export class AuthController {
     private authService = new AuthService();
 
     async register(req: Request, res: Response) {
-        const createdUser = await this.authService.register(req.body);
+        try {
+            const createdUser = await this.authService.register(req.body);
 
-        return res.status(201).json(createdUser);
+            return res.status(201).json(createdUser);
+        } catch (error) {
+            if (error instanceof Error) {
+                return res.status(400).json({
+                    message: error.message,
+                });
+            }
+
+            return res.status(500).json({
+                message: "Erro interno do servidor.",
+            });
+        }
     }
 
     async login(req: Request, res: Response) { 
