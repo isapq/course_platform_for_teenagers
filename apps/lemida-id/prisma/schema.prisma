@@ -27,7 +27,22 @@ model User {
   access_codes UserAccessesCode[]
   user_roles   UserRole[]
   user_courses UserCourse[]
+  user_consents UserConsent[]
+  exam_answers ExamAnswer[]
   @@map("user")
+}
+
+model UserConsent {
+  id         String   @id @default(uuid())
+  user_id    String
+  type       String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, type])
+  @@map("user_consents")
 }
 
 model UserAccessesCode {
@@ -61,8 +76,26 @@ model Institution {
 
   user_roles UserRole[]
   courses    Course[]
+  institution_codes InstitutionCode[]
 
   @@map("institutions")
+}
+
+model InstitutionCode {
+  id             String   @id @default(uuid())
+  institution_id String
+  course_id      String
+  code           String   @unique
+  is_active      Boolean  @default(true)
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  institution Institution @relation(fields: [institution_id], references: [id], onDelete: Cascade)
+  course      Course      @relation(fields: [course_id], references: [id], onDelete: Cascade)
+
+  @@index([institution_id])
+  @@index([course_id])
+  @@map("institution_codes")
 }
 
 model UserRole {
@@ -92,9 +125,61 @@ model Course {
   institution  Institution   @relation(fields: [institution_id], references: [id], onDelete: Cascade)
   user_courses UserCourse[]
   course_items CourseItems[]
+  institution_codes InstitutionCode[]
+  course_exams CourseExam[]
+  interactions Interaction[]
 
   @@index([institution_id])
   @@map("course")
+}
+
+model CourseExam {
+  id         String   @id @default(uuid())
+  title      String
+  course_id  String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  course Course @relation(fields: [course_id], references: [id], onDelete: Cascade)
+  exam_questions ExamQuestion[]
+  interactions Interaction[]
+
+  @@index([course_id])
+  @@map("course_exam")
+}
+
+model ExamQuestion {
+  id             String   @id @default(uuid())
+  course_exam_id String
+  question_title String
+  description    String?  @db.Text
+  options        String[]
+  correct_answer String
+  tab            Int      @default(1)
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  course_exam CourseExam @relation(fields: [course_exam_id], references: [id], onDelete: Cascade)
+  exam_answers ExamAnswer[]
+
+  @@index([course_exam_id, tab])
+  @@map("exam_questions")
+}
+
+model ExamAnswer {
+  id               String   @id @default(uuid())
+  user_id          String
+  exam_question_id String
+  answer           String
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+
+  user          User         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  exam_question ExamQuestion @relation(fields: [exam_question_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, exam_question_id])
+  @@index([exam_question_id])
+  @@map("exam_answers")
 }
 
 model CourseItems {
@@ -119,6 +204,9 @@ model Steps {
   course_item_id String
   title          String
   route          String
+  require_step   String?
+  order          String?
+  is_finish_step  Boolean?
   created_at     DateTime @default(now())
   updated_at     DateTime @updatedAt
 
@@ -200,20 +288,28 @@ enum ActionType {
   logged_in
   logged_out
   finish_level
+  finish_course
+  finish_exam
 }
 
 model Interaction {
   id         String     @id @default(uuid())
-  step_id    String
+  step_id    String?
   user_id    String
   action     ActionType
+  course_id      String?
+  course_exam_id String?
 
-  step       Steps      @relation(fields: [step_id], references: [id], onDelete: Cascade)
+  step        Steps?      @relation(fields: [step_id], references: [id], onDelete: Cascade)
+  course      Course?     @relation(fields: [course_id], references: [id], onDelete: Cascade)
+  course_exam CourseExam? @relation(fields: [course_exam_id], references: [id], onDelete: Cascade)
 
   created_at DateTime   @default(now())
   updated_at DateTime   @updatedAt
 
   @@index([step_id, created_at])
   @@index([user_id, created_at])
+  @@index([user_id, action, course_id])
+  @@index([user_id, action, course_exam_id])
   @@map("interactions")
 }
