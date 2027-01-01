@@ -6,7 +6,18 @@ export const api = axios.create({
 
 api.interceptors.response.use(
     (response) => response,
-    (error) => {
+    async (error) => {
+        // Com responseType "blob", o corpo da resposta de erro também
+        // chega como Blob. Converte de volta para JSON para extrair a mensagem.
+        if (error.response?.data instanceof Blob) {
+            try {
+                const text = await error.response.data.text();
+                error.response.data = JSON.parse(text);
+            } catch {
+                // Se não for JSON válido, mantém o corpo como está
+            }
+        }
+
         if (error.response?.data?.message) {
             error.message = error.response.data.message;
         }
