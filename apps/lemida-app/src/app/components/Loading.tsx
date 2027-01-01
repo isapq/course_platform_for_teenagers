@@ -35,7 +35,6 @@ export function Loading() {
                     height: 80,
                 }}
             >
-                {/* CAMADA 1 — CÍRCULO */}
                 <CircularProgress
                     size={100}
                     sx={{

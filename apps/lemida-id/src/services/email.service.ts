@@ -43,7 +43,6 @@ export class EmailService {
                         margin: 0 auto;
                     ">
 
-                        <!-- LOGO PRINCIPAL -->
                         <div style="
                             text-align: center;
                             margin-bottom: 35px;
@@ -64,7 +63,6 @@ export class EmailService {
                         </div>
 
 
-                        <!-- SAUDAÇÃO -->
                         <p style="
                             margin: 0 0 24px 0;
                             font-size: 16px;
@@ -74,7 +72,6 @@ export class EmailService {
                         </p>
 
 
-                        <!-- MENSAGEM -->
                         <p style="
                             margin: 0 0 22px 0;
                             font-size: 15px;
@@ -84,7 +81,6 @@ export class EmailService {
                         </p>
 
 
-                        <!-- CÓDIGO -->
                         <p style="
                             margin: 0 0 8px 0;
                             font-size: 15px;
@@ -109,7 +105,6 @@ export class EmailService {
                         </div>
 
 
-                        <!-- INFORMAÇÕES -->
                         <ul style="
                             margin: 0 0 30px 20px;
                             padding: 0;
@@ -128,7 +123,6 @@ export class EmailService {
                         </ul>
 
 
-                        <!-- ASSINATURA -->
                         <p style="
                             margin: 0 0 5px 0;
                             font-size: 15px;

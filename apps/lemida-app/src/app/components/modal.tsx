@@ -92,13 +92,6 @@ export function ModalProvider({
                                 alt="povo triste"
                                 width={130}
                                 height={150}
-                                // style={{
-                                //     position: "absolute",
-                                //     //zIndex: 1,
-                                //     top: -10,
-                                //     left: -75,
-                                //     zIndex: 10,
-                                // }}
                             />
                         </Box>
                     )}

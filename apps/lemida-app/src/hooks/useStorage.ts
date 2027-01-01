@@ -10,7 +10,6 @@ import {
     deleteStorageFile,
 } from "@/services/storage";
 
-// Listar arquivos armazenados em uma pasta
 export function useListStorageFiles(folderPath = "") {
     return useQuery({
         queryKey: ["storageFiles", folderPath],
@@ -18,7 +17,6 @@ export function useListStorageFiles(folderPath = "") {
     });
 }
 
-// Enviar um arquivo para o armazenamento
 export function useUploadStorageFile() {
     const queryClient = useQueryClient();
 
@@ -39,7 +37,6 @@ export function useUploadStorageFile() {
     });
 }
 
-// Gerar um link temporário para acessar um arquivo privado
 export function useGenerateStorageFileSignedUrl() {
     return useMutation({
         mutationFn: (filePath: string) =>
@@ -47,7 +44,6 @@ export function useGenerateStorageFileSignedUrl() {
     });
 }
 
-// Excluir um arquivo do armazenamento
 export function useDeleteStorageFile() {
     const queryClient = useQueryClient();
 
