@@ -10,8 +10,12 @@ stepProgressRouter.post("/createStepProgress", (req: Request, res: Response) => 
     stepProgressController.createStepProgress(req, res);
 });
 
-stepProgressRouter.get("/findStepProgress", (req: Request, res: Response) => {
-    stepProgressController.selectStepProgress(req, res);
+stepProgressRouter.get("/findLastStepProgress", (req: Request, res: Response) => {
+    stepProgressController.selectLastStepProgress(req, res);
+});
+
+stepProgressRouter.get("/getStepsProgress", (req: Request, res: Response) => {
+    stepProgressController.getStepsProgress(req, res);
 });
 
 export default stepProgressRouter;

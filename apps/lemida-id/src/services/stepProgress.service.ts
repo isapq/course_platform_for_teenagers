@@ -28,17 +28,24 @@ export class StepProgressService {
         }
     }
 
-    async findStepProgress(stepProgressData: CreateStepProgress) {
-        const {
-            step_id,
-            user_id
-        } = stepProgressData;
-
-        if (!step_id || !user_id) {
-            throw new Error("Erro ao consultar registro em step_progress. step_id ou user_id inválidos.")
+    async findLastStepProgress(user_id: string) {
+        if (!user_id) {
+            throw new Error("Erro ao consultar registro em step_progress. user_id inválido.")
         }
 
-        const stepProgress = await this.stepProgressRepository.existStepProgress(stepProgressData);
+        const stepProgress = await this.stepProgressRepository.lastStepProgress(user_id);
+
+        return {
+            stepProgress,
+        }
+    }
+
+    async getStepsProgress(user_id: string) {
+        if (!user_id) {
+            throw new Error("Erro ao consultar registro em step_progress. user_id inválido.")
+        }
+
+        const stepProgress = await this.stepProgressRepository.stepsProgress(user_id);
 
         return {
             stepProgress
