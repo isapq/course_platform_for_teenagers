@@ -1,10 +1,14 @@
+import prisma from "../lib/prisma.js";
 import { UserRepository } from "../repositories/user.repository.js";
+import { UserConsentRepository } from "../repositories/userConsent.repository.js";
+import { TERMS_CONSENT_TYPE } from "../dtos/create-userConsent.dto.js";
 import { CreateUserData } from "../dtos/create-user.dto.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
 export class AuthService {
     private userRepository = new UserRepository();
+    private userConsentRepository = new UserConsentRepository();
 
     async register(data: CreateUserData) {
         const existDataBase = await this.userRepository.findByEmail(data.email);
@@ -20,7 +24,18 @@ export class AuthService {
             password: hashedPassword,
         }
 
-        const user = await this.userRepository.createUser(userData);
+        // A tela de cadastro só permite continuar após concordar com os termos.
+        // Se um dos dois falhar, nenhum é salvo
+        const user = await prisma.$transaction(async (tx) => {
+            const newUser = await this.userRepository.createUser(userData, tx);
+
+            await this.userConsentRepository.createUserConsent(
+                { user_id: newUser.id, type: TERMS_CONSENT_TYPE },
+                tx
+            );
+
+            return newUser;
+        });
 
         return {
             id: user.id,

@@ -10,4 +10,8 @@ userRoleRouter.get("/findRole", (req: Request, res: Response) => {
     userRoleController.findUserRole(req, res);
 });
 
+userRoleRouter.post("/createRoleAndUserGroup", (req: Request, res: Response) => {
+    userRoleController.createRoleAndUserGroup(req, res);
+});
+
 export default userRoleRouter;

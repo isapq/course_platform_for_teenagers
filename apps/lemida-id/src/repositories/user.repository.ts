@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import prisma from "../lib/prisma.js";
 import { CreateUserData } from "../dtos/create-user.dto.js";
 
@@ -10,8 +11,8 @@ export class UserRepository {
         })
     }
 
-    async createUser(data: CreateUserData) {
-        return prisma.user.create({
+    async createUser(data: CreateUserData, db: Prisma.TransactionClient = prisma) {
+        return db.user.create({
             data: {
                 first_name: data.first_name,
                 last_name: data.last_name,
