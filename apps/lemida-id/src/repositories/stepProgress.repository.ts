@@ -19,4 +19,26 @@ export class StepProgressRepository {
             }
         })
     }
+
+    async lastStepProgress(user_id: string) {
+        return prisma.stepProgress.findFirst({
+            where: {
+                user_id,
+            },
+            orderBy: {
+                created_at: 'desc'
+            }
+        })
+    }
+
+    async stepsProgress(user_id: string) {
+        return prisma.stepProgress.findMany({
+            where: {
+                user_id,
+            },
+            orderBy: {
+                created_at: 'desc'
+            }
+        })
+    }
 }
