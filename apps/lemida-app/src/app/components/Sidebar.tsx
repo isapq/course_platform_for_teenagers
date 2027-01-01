@@ -14,7 +14,6 @@ const menuItems = [
   { icon: HomeIcon, text: "Home", route: "/" },
   { icon: MenuBookIcon, text: "Aprendizado", route: "/aprendizado" },
   { icon: WebStoriesIcon, text: "Documentos", route: "/documentos" },
-  { icon: MilitaryTechIcon, text: "Notas", route: "/notas" },
   { icon: PersonIcon, text: "Perfil", route: "/perfil" },
 ];
 
@@ -51,7 +50,6 @@ export default function Sidebar() {
                 marginTop: "100px",
                 position: {
                     xs: "fixed",
-                    md: "relative"
                 },
                 bottom: {
                     xs: "16px",

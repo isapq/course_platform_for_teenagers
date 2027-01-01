@@ -59,7 +59,10 @@ export default function PrivateLayout({
     };
 
     return (
-        <Box sx={{ display: "flex", minHeight: "100vh" }}>
+        <Box sx={{
+            display: "flex", 
+            minHeight: "100vh",
+        }}>
         <Sidebar />
 
         <Button
@@ -81,6 +84,10 @@ export default function PrivateLayout({
             flex: 1,
             minWidth: 0,
             p: 3,
+            marginLeft: {
+                xs: "0",
+                md: "5%"
+            }
             }}
         >
             {children}

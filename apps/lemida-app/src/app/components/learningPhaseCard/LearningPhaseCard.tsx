@@ -17,6 +17,8 @@ import {
     numberItem, 
     titleItem 
 } from "./styles";
+import { useStepProgress } from "@/hooks/useStepProgress";
+import { useModal } from "../modal";
 
 type LearningPhaseCardProps = {
     activity: {
@@ -24,19 +26,32 @@ type LearningPhaseCardProps = {
         title: string;
         phase: string;
         image: string;
-        steps: { title: string; route: string }[];
+        steps: {
+            id: string;
+            title: string;
+            route: string;
+            require_step?: string | null;
+        }[];
     };
     activityOpen: boolean;
     onToggle: () => void;
+    userId: string;
 };
 
 export default function LearningPhaseCard({
     activity,
     activityOpen,
     onToggle,
+    userId,
 }: LearningPhaseCardProps) {
 
     const CurrentIcon = activityOpen ? HighlightOffIcon : ExpandCircleDownIcon;
+
+    const {
+        allStepsProgress
+    } = useStepProgress(undefined, userId);
+
+    const { openModal } = useModal();
 
     const router = useRouter();
 
@@ -130,49 +145,80 @@ export default function LearningPhaseCard({
                 >
 
                     <StepTrail>
-                        {activity.steps.map((item, index) => (
-                            <Box 
-                                key={index}
-                                sx={{
-                                    ...itemBox,
-                                    marginRight:
-                                        index % 2 === 0 && isMd ? "3%"
-                                        : isMd ? "40%"
-                                        : isSm ? "30%"
-                                        : isXs ? "10%"
-                                        : undefined
-                                }}
-                            >
-                                <Box
-                                    data-trail-point
-                                    sx={{
-                                        position: "relative",
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        alignItems: "center",
-                                    }}
-                                    onClick={() => router.push(`${item.route}`)}
-                                >
-                                    <Typography
-                                        sx={numberItem}
-                                    >
-                                        {index + 1}
-                                    </Typography>
+                        {activity.steps.map((item, index) => {
+                            const itemRequired =
+                                !item.require_step ||
+                                allStepsProgress.some(
+                                    (stepProgress: any) => stepProgress.step_id === item.require_step
+                                );
 
-                                    <Image
-                                        src={"/images/icone_mapa.png"}
-                                        width={130}
-                                        height={130}
-                                        alt={`Ícone do ${item.title}`}
-                                    />
-                                </Box>
-                                <Typography
-                                    sx={titleItem}
+                            return (
+                                <Box 
+                                    key={index}
+                                    sx={{
+                                        ...itemBox,
+                                        marginRight:
+                                            index % 2 === 0 && isMd ? "3%"
+                                            : isMd ? "40%"
+                                            : isSm ? "30%"
+                                            : isXs ? "10%"
+                                            : undefined
+                                    }}
                                 >
-                                    {item.title}
-                                </Typography>
-                            </Box>
-                        ))}
+                                    <Box
+                                        data-trail-point
+                                        sx={{
+                                            position: "relative",
+                                            display: "flex",
+                                            flexDirection: "column",
+                                            alignItems: "center",
+                                            marginLeft: {
+                                                xs: "15%",
+                                                md: "0"
+                                            }
+                                        }}
+                                        onClick={() => {
+                                            if (!itemRequired) {
+                                                openModal('Conclua o item disponível primeiro', 'info');
+                                                return;
+                                            };
+
+                                            const route = item.is_finish_step
+                                                ? `${item.route}&isFinishStep=true`
+                                                : item.route;
+
+                                            router.push(route);
+                                        }}
+                                    >
+                                        <Typography
+                                            sx={{
+                                                ...numberItem,
+                                                zIndex: 1,
+                                                color: !itemRequired ? "#202020" : "#790000"
+                                            }}
+                                        >
+                                            {index + 1}
+                                        </Typography>
+                                        
+                                        <Image
+                                            src={"/images/icone_mapa.png"}
+                                            width={130}
+                                            height={130}
+                                            alt={`Ícone do ${item.title}`}
+                                            style={{
+                                                filter: itemRequired
+                                                    ? "grayscale(0%)"
+                                                    : "grayscale(100%)"
+                                            }}
+                                        />
+                                    </Box>
+                                    <Typography
+                                        sx={titleItem}
+                                    >
+                                        {item.title}
+                                    </Typography>
+                                </Box>
+                        )})}
                     </StepTrail>
                 </Box>
             )}
