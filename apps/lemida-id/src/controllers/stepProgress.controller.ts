@@ -33,7 +33,7 @@ export class StepProgressController {
         } = req.query;
 
         try {
-            const stepProgress = await this.stepProgressService.findLastStepProgress(user_id);
+            const stepProgress = await this.stepProgressService.findLastStepProgress(user_id as string);
 
             return res.status(200).json(stepProgress);
         } catch (error) {
@@ -56,7 +56,7 @@ export class StepProgressController {
         } = req.query;
 
         try {
-            const stepProgress = await this.stepProgressService.getStepsProgress(user_id);
+            const stepProgress = await this.stepProgressService.getStepsProgress(user_id as string);
 
             return res.status(200).json(stepProgress);
         } catch (error) {
