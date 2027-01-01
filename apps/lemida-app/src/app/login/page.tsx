@@ -5,7 +5,9 @@ import {
     Typography,
     TextField,
     Button,
-    Modal
+    Modal,
+    FormControlLabel,
+    Checkbox
 } from "@mui/material"
 import Image from "next/image";
 import { Loading } from "../components/Loading";
@@ -28,6 +30,8 @@ import { useRegister } from "@/hooks/useRegister";
 import axios from "axios";
 import { useCreateAccessesCode } from "@/hooks/useCreateAccessesCode";
 import { useValidateAccessesCode } from "@/hooks/useValidateAccessesCode";
+import { useValidateInstitutionCode } from "@/hooks/useValidateInstitutionCode";
+import { useCreateRoleAndUserGroup } from "@/hooks/useCreateRoleAndUserGroup";
 import { useAuth } from "@/hooks/useAuth";
 import LoginRedirect from "./LoginRedirect";
 
@@ -42,9 +46,15 @@ export default function LoginPage() {
     const [ isInsertCode, setIsInsertCode ] = useState(false);
     const { register } = useRegister();
     const { validateAccessesCode } = useValidateAccessesCode();
+    const { validateInstitutionCode } = useValidateInstitutionCode();
+    const { createRoleAndUserGroup } = useCreateRoleAndUserGroup();
     const [ firstName, setFirstName ] = useState('');
     const [ lastName, setLastName ] = useState('');
     const [ code, setCode ] = useState('');
+    const [ emailConfirm, setEmailConfirm ] = useState('');
+    const [ agreeTerms, setAgreeTerms ] = useState(false);
+    const [ registerCode, setRegisterCode ] = useState('');
+    const emailsDiffer = email.trim().toLowerCase() !== emailConfirm.trim().toLowerCase();
 
     const [isLoading, setIsLoading] = useState(false);
     const { openModal } = useModal();
@@ -95,6 +105,7 @@ export default function LoginPage() {
                 { value: lastName, name: "Segundo nome"},
                 { value: email, name: "E-mail"},
                 { value: password, name: "Senha"},
+                { value: registerCode, name: "Código de cadastro"},
             ];
 
             const emptyField = fields.filter((field) => field.value.trim() === "");
@@ -110,9 +121,27 @@ export default function LoginPage() {
                 return;
             }
 
+            if (emailsDiffer) {
+                openModal("Os e-mails informados não são iguais.", "info");
+
+                setIsLoading(false);
+                return;
+            }
+
+            if (!agreeTerms) {
+                openModal(`Para ter acesso a plataforma é necessário concordar com os termos e politicas.`, "info")
+
+                setIsLoading(false);
+                return;
+            }
+
+            await validateInstitutionCode(registerCode);
+
             const user = await register(
                 firstName, lastName, email, password
             );
+
+            await createRoleAndUserGroup(user.id, registerCode);
 
             openModal("Cadastro realizado com sucesso!");
 
@@ -127,7 +156,14 @@ export default function LoginPage() {
                 router.replace("/")
             }
         } catch (error) {
-            openModal("Erro ao tentar fazer o cadastro.", "error");
+            if (axios.isAxiosError(error)) {
+                openModal(
+                    error.response?.data?.message ?? "Erro ao tentar fazer o cadastro.",
+                    "error"
+                );
+            } else {
+                openModal("Erro ao tentar fazer o cadastro.", "error");
+            }
         }
 
         setIsLoading(false);
@@ -211,7 +247,13 @@ export default function LoginPage() {
                 sx={loginContainerSx}
             >
                 <Box
-                    sx={loginCardSx}
+                    sx={{
+                        ...loginCardSx,
+                        height: {
+                            xs: isRegister ? "800px" : "700px",
+                            md: isRegister ? "500px" : "321px"
+                        }
+                    }}
                 >
                     {isLoading && (
                         <Box
@@ -271,6 +313,28 @@ export default function LoginPage() {
                             />
                         )}
 
+                        {isRegister && !isLoading && (
+                            <TextField
+                                label="Confirmar e-mail"
+                                sx={{
+                                    ...loginFieldSx, 
+                                    ...(isInsertCode && {
+                                        marginLeft: {
+                                            xs: "0%",
+                                            md: "190%",
+                                        },
+                                        marginTop: {
+                                            xs: "50%"
+                                        }
+                                    }),
+                                }}
+                                value={emailConfirm}
+                                error={emailConfirm.trim() !== "" && emailsDiffer}
+                                onPaste={(event) => event.preventDefault()}
+                                onChange={(e) => setEmailConfirm(e.target.value)}
+                            />
+                        )}
+
                         {!isLoading && !isForgotPasswor && (
                             <TextField
                                 label="Senha"
@@ -279,6 +343,67 @@ export default function LoginPage() {
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                             />
+                        )}
+
+                        {isRegister && !isLoading && !isForgotPasswor && (
+                            <TextField
+                                label="Código de cadastro"
+                                sx={loginFieldSx}
+                                value={registerCode}
+                                onChange={(e) => setRegisterCode(e.target.value)}
+                            />
+                        )}
+
+                        {isRegister && !isLoading && (
+                            <>
+                                <FormControlLabel
+                                    sx={{
+                                        width: {
+                                            md: "214px",
+                                        },
+                                        marginX: {
+                                            md: 0,
+                                        },
+                                        "& .MuiFormControlLabel-label": {
+                                            fontSize: "10px",
+                                        },
+                                    }}
+                                    control={
+                                        <Checkbox
+                                            sx={{
+                                                color: "#747474",
+                                                "&.Mui-checked": {
+                                                color: "#111f46",
+                                                },
+                                            }}
+                                            checked={agreeTerms}
+                                            onChange={(event) => setAgreeTerms(event.target.checked)}
+                                        />
+                                    }
+                                    label="Concordo com as políticas de privacidade e os termos da plataforma."
+                                />
+
+                                <Button
+                                    variant="text"
+                                    disableRipple
+                                    sx={{
+                                        minWidth: "auto",
+                                        padding: 0,
+                                        textTransform: "none",
+                                        color: "#000000",
+                                        fontSize: "10px",
+                                        fontWeight: "inherit",
+                                        backgroundColor: "#fff",
+                                        "&:hover": {
+                                            backgroundColor: "transparent",
+                                            textDecoration: "underline",
+                                        },
+                                    }}
+                                    onClick={() => window.open("Lemida_Termos_de_Uso_e_Politica_de_Privacidade.pdf", "_blank")}
+                                >
+                                    Clique aqui para ver as políticas de privacidade e os termos.
+                                </Button>
+                            </>
                         )}
 
                         {!isRegister && !isLoading && !isForgotPasswor && (
@@ -314,6 +439,9 @@ export default function LoginPage() {
                                 onClick={() => {
                                     setIsRegister(!isRegister);
                                     setEmail("");
+                                    setEmailConfirm("");
+                                    setFirstName("");
+                                    setLastName("");
                                     setPassword("");
                                 }}
                             >
@@ -397,6 +525,12 @@ export default function LoginPage() {
                                             xs: 350,
                                             md: 311,
                                         },
+                                        marginTop: {
+                                            md: isRegister ? "90px" : 0,
+                                        },
+                                        marginRight: {
+                                            md: isRegister ? "60px" : 0,
+                                        }
                                     }}
                                 >
                                     <Image
@@ -419,6 +553,9 @@ export default function LoginPage() {
                                             xs: 300,
                                             md: 260,
                                         },
+                                        marginRight: {
+                                            md: isRegister ? "60px" : 0,
+                                        }
                                     }}
                                 >
                                     <Image
@@ -463,7 +600,12 @@ export default function LoginPage() {
                         
                             {!isForgotPasswor && (
                                 <Typography
-                                    sx={quoteTextSx}
+                                    sx={{
+                                        ...quoteTextSx,
+                                        marginRight: {
+                                            md: isRegister ? "60px" : 0,
+                                        }
+                                    }}
                                 >
                                 '"a educação tem raízes amargas, mas os seus frutos são doces" -Aristóteles'
                                 </Typography>
