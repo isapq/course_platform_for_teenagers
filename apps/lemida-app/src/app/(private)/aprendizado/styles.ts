@@ -4,7 +4,7 @@ export const topBox = {
     backgroundColor: "#A2C7FF",
     borderRadius: "10px",
     display: "flex",
-    gap: "10px",
+    gap: "30px",
     padding: "10px",
     alignItems: "center",
     marginRight: "auto"
