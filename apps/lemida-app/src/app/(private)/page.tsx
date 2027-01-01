@@ -2,6 +2,7 @@
 
 import {
   Box, 
+  Tooltip, 
   Typography,
   useMediaQuery
 } from "@mui/material";
@@ -16,27 +17,22 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { getAuth } from "@/lib/auth-storage";
 import { Loading } from "../components/Loading";
 import { useUploadStorageFile, useGenerateStorageFileSignedUrl } from "@/hooks/useStorage";
+import { useStepProgress } from "@/hooks/useStepProgress";
+import { ProgressBox } from "../components/ProgressBox";
+import { CardsConquist } from "../components/CardsConquist";
+import { ExamScoreCard } from "../components/examScoreCard/ExamScoreCard";
 
 import theme from "@/theme";
+import { useDataCourse } from "@/hooks/useDataCourse";
+import { useInteractions } from "@/hooks/useInteractions";
+import { useExamScore } from "@/hooks/useExamScore";
+import { findStepTitle } from "@/utils/findStepTitle";
 
-const achievements = [
-  {
-    "title": "Explorador",
-    "icon": ExploreIcon,
-  },
-  {
-    "title": "Perfil Completo",
-    "icon": VerifiedUserIcon,
-  },
-  {
-    "title": "Diploma",
-    "icon": SchoolIcon,
-  }
-];
 
 export default function Home() {
   const isMd = useMediaQuery(theme.breakpoints.up("md"));
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [titleLastStep, setTitleLastStep] = useState("");
 
   const userData = getAuth()?.user;
 
@@ -46,6 +42,8 @@ export default function Home() {
     error,
   } = useUserRole(userData?.id);
 
+  const courseId = userRoleData?.course_id;
+
   const {
     mutateAsync: uploadStorageFile,
     isPending: isUploadingAvatar,
@@ -54,6 +52,42 @@ export default function Home() {
   const {
     mutateAsync: generateStorageFileSignedUrl,
   } = useGenerateStorageFileSignedUrl();
+
+  const {
+    stepProgressData,
+    countSteps
+  } = useStepProgress(undefined, userData?.id)
+
+  const {
+    dataCourse,
+    countStepsDataCourse
+  } = useDataCourse(courseId);
+
+  const { interactions: finishedExams } = useInteractions({
+    user_id: userData?.id,
+    action: "finish_exam",
+    course_id: courseId
+  });
+
+  const {
+    examScore,
+    error: examScoreError
+  } = useExamScore(userData?.id, finishedExams[0]?.course_exam_id ?? undefined);
+
+  useEffect(() => {
+    const stepId = stepProgressData?.stepProgress?.step_id;
+
+    if (!stepId) return;
+
+    const title = findStepTitle(dataCourse, stepId);
+
+    setTitleLastStep(title);
+  }, [stepProgressData, dataCourse]);
+
+  const porcentProgress = countStepsDataCourse > 0
+    ? (countSteps / countStepsDataCourse) * 100
+    : 0;
+
 
   async function handleExistAvatar() {
     if (!userData?.id) return;
@@ -118,7 +152,11 @@ export default function Home() {
           padding: "30px 30px 30px 30px",
           display: "flex",
           flexDirection: "column",
-          gap: "90px"
+          gap: "90px",
+          marginTop: {
+            xs: "-90px",
+            md: "0"
+          }
         }}
       >
 
@@ -129,7 +167,7 @@ export default function Home() {
             sx={{
               backgroundColor: "#91C1FF",
               borderRadius: "10px",
-              width: isMd ? "600px" : "90%",
+              width: isMd ? "600px" : "97%",
               height: "auto",
               display: "flex",
               flexDirection: isMd ? "row" : "column",
@@ -196,7 +234,9 @@ export default function Home() {
               sx={{
                 display: "flex",
                 flexDirection: "column",
-                marginLeft: "20px"
+                gap: !isMd ? "7px" : "0",
+                marginLeft: isMd ? "20px" : "0",
+                marginTop: !isMd ? "20px" : "0"
               }}
             >
               <Typography variant="h1">
@@ -207,11 +247,29 @@ export default function Home() {
                 {userRoleData?.course_name ?? "Curso não encontrado"}
               </Typography>
 
-              <Typography variant="h3">
-                TEM QUE BOTAR LÓGICA AINDA
-              </Typography>
+              {titleLastStep && (
+                <Typography variant="h3">
+                  Sua última lição foi {titleLastStep}
+                </Typography>
+              )}
             </Box>
           </Box>
+        )}
+
+        <ProgressBox />
+
+        {examScore && (
+          <ExamScoreCard
+            correctAnswers={examScore.correctAnswers}
+            totalQuestions={examScore.totalQuestions}
+            percentage={examScore.percentage}
+          />
+        )}
+
+        {examScoreError && (
+          <Typography sx={{ textAlign: "center" }}>
+            Não foi possível carregar a nota da prova.
+          </Typography>
         )}
 
         <Box
@@ -219,87 +277,17 @@ export default function Home() {
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            gap: "10px"
-          }}
-        >
-          <Typography variant="h1">
-            60% concluido
-          </Typography>
-
-          <Box
-            sx={{
-              bgcolor: "secondary.main",
-              display: "flex",
-              flexDirection: "row",
-              borderRadius: "60px",
-              padding: "10px 10px 10px 10px",
-              width: {
-                xs: "400px",
-                sm: "520px",
-                md: "740px"
-              },
-            }}
-          >
-            <Image 
-              src="/icons/icon_orange_octopus.png" 
-              alt="icone polvo" 
-              width={70}
-              height={70}
-            />
-            <Image 
-              src="/icons/icon_orange_octopus.png" 
-              alt="icone polvo"
-              width={70}
-              height={70}
-            />
-          </Box>
-        </Box>
-
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center"
+            marginBottom: {
+              xs: "80px",
+              md: "0"
+            }
           }}
         >
           <Typography variant="h1" sx={{ marginRight: "auto" }}>
             Conquistas:
           </Typography>
 
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: "row",
-              gap: { xs: "3px", md: "15px" }
-            }}
-          >
-            {achievements.map((item, index) => {
-                const IconComponent = item.icon;
-                return (
-                  <Box key={index} sx={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    backgroundColor: "#013597",
-                    width: { xs: "130px", md: "250px"},
-                    height: { xs: "120px", md: "250px"},
-                    gap: "8px",
-                    margin: "20px 0 50px 0",
-                    padding: "8px",
-                    borderRadius: "20px"
-                  }}>
-                    <IconComponent sx={{
-                      width: { xs: "60px", md: "120px"}, 
-                      height: { xs: "60px", md: "120px"}, 
-                      color: "#f7f3f3",
-                      paddingTop: isMd ? "40px" : "0"
-                    }} />
-                    <Typography sx={{ color: "#f7f3f3", fontSize: {xs: "15px", md: "25px"}}}>{item.title}</Typography>
-                  </Box>
-                );
-              }
-            )}
-          </Box>
+          <CardsConquist />
         </Box>
       </Box>
     </div>
