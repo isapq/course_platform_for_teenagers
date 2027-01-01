@@ -10,4 +10,8 @@ interactionsRouter.post("/createInteraction", (req: Request, res: Response) => {
     interactionsController.createInteraction(req, res);
 });
 
+interactionsRouter.get("/findInteractions", (req: Request, res: Response) => {
+    interactionsController.findInteractions(req, res);
+});
+
 export default interactionsRouter;
