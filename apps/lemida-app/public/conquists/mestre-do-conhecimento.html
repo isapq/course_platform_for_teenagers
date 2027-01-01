@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carta de Conquista: Mestre do Conhecimento</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:transparent}
+body{display:grid;place-items:center;color:#f4f1ff;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.wrap{--mx:32%;--my:20%;--x:0;--y:0;--i:0;
+  position:relative;width:min(88%, 62vh);aspect-ratio:63/88;container-type:inline-size;
+  perspective:1100px;touch-action:none;user-select:none;-webkit-user-select:none}
+.shadow{position:absolute;pointer-events:none;border-radius:50%}
+.shadow{left:4%;right:4%;bottom:-7%;height:10%;background:#0006;filter:blur(10px);
+  transform:translateX(calc(var(--x)*-22px))}
+
+.card{position:absolute;inset:0;border-radius:5.5cqw;overflow:hidden;isolation:isolate;
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(calc(1 + var(--i)*.025));
+  background:conic-gradient(from calc(210deg + var(--x)*110deg + var(--y)*60deg),
+    #8c6a2f,#fff1bd,#b58a3d,#343052,#cfd8ff,#7b5cff,#3a2c12,#e9c56f,#f7f8ff,#5b6792,#8c6a2f);
+  box-shadow:0 8px 16px -6px #0008}
+.face{position:absolute;inset:2.1cqw;border-radius:3.8cqw;overflow:hidden;
+  background:radial-gradient(circle at 50% 33%,#35238a 0,#141a4d 30%,#0a0c20 62%,#08080f);
+  box-shadow:0 0 0 .5cqw #07070d,0 0 0 .75cqw #d9b76a99}
+.layer{position:absolute;inset:0;pointer-events:none}
+
+/* gravação holográfica: a cor nasce apenas sobre os sulcos */
+.etch{background:conic-gradient(from calc(var(--x)*160deg + var(--y)*90deg) at var(--mx) var(--my),
+    #6ff7ff,#8b6bff,#ff79d1,#ffe08a,#7dffb8,#6ff7ff);
+  -webkit-mask:var(--etch) center/100% 100%;mask:var(--etch) center/100% 100%;
+  opacity:calc(.3 + var(--i)*.45)}
+.holo{background:repeating-linear-gradient(115deg,#1b2cff 0,#00e1ff 7%,#53ffb0 11%,#ffe27a 15%,#ff4fae 20%,#6b2cff 26%,#1b2cff 33%);
+  background-size:250% 250%;background-position:var(--mx) var(--my);mix-blend-mode:color-dodge;
+  opacity:calc(.2 + var(--i)*.3);
+  -webkit-mask:radial-gradient(circle at var(--mx) var(--my),#000,#0005 75%);
+  mask:radial-gradient(circle at var(--mx) var(--my),#000,#0005 75%)}
+.near{-webkit-mask:radial-gradient(circle at var(--mx) var(--my),#000,#0003 45%);
+  mask:radial-gradient(circle at var(--mx) var(--my),#000,#0003 45%)}
+.flakes{background:linear-gradient(calc(var(--x)*90deg + 45deg),#fff,#8ff,#f9d,#fe9,#fff);
+  -webkit-mask:var(--flakes) center/100% 100%;mask:var(--flakes) center/100% 100%;
+  translate:calc(var(--x)*-5px) calc(var(--y)*-5px)}
+.scrim{background:linear-gradient(transparent 52%,#070813d9 68%,#06060ef2)}
+
+.content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  text-align:center;padding:4.5cqw 5cqw 3.5cqw}
+.cat{font-size:3cqw;font-weight:600;letter-spacing:.34em;margin-right:-.34em;color:#e6ddff;
+  text-shadow:0 1px 4px #000}
+.emblem{flex:1;min-height:0;width:100%;overflow:visible;
+  filter:drop-shadow(0 2cqw 2cqw #0009)}
+.emblem g{translate:calc(var(--x)*var(--d)) calc(var(--y)*var(--d))}
+.rarity{display:flex;align-items:center;gap:2cqw;padding:1.3cqw 4.5cqw;font-size:3cqw;
+  font-weight:700;letter-spacing:.3em;color:#ffe8ac;background:#0b0a18e6;
+  border:1px solid #e9c56faa;border-radius:9cqw;box-shadow:0 0 4cqw #e9b64f44,inset 0 0 2cqw #e9b64f33}
+.rarity i{width:1.7cqw;height:1.7cqw;rotate:45deg;background:#ffe39a;box-shadow:0 0 2cqw #ffd46b}
+h1{font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-size:8.2cqw;
+  line-height:1.08;letter-spacing:.025em;margin:2.8cqw 0 2.4cqw;
+  filter:drop-shadow(0 .5cqw 0 #000) drop-shadow(0 0 2cqw #000c);
+  translate:calc(var(--x)*4px) calc(var(--y)*3px)}
+h1 span{display:block;white-space:nowrap;color:transparent;-webkit-background-clip:text;background-clip:text;
+  background-image:linear-gradient(calc(105deg + var(--x)*35deg),#c99b45,#fff6d2 32%,#e6bd66 48%,#fffdf2 64%,#d3a753)}
+p{font-size:3.55cqw;line-height:1.45;max-width:80cqw;color:#e9e8f6;text-shadow:0 1px 3px #000}
+.done{margin-top:auto;width:100%;display:flex;align-items:center;gap:3cqw;font-size:2.9cqw;
+  font-weight:600;letter-spacing:.3em;color:#cfd6f5;white-space:nowrap}
+.done::before,.done::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#d9b76a)}
+.done::after{scale:-1 1}
+
+.glare{background:radial-gradient(circle at var(--mx) var(--my),#fff 0,#fff6 14%,transparent 48%);
+  mix-blend-mode:soft-light;opacity:calc(.45 + var(--i)*.45)}
+.sweep{background:linear-gradient(112deg,transparent 38%,#bfe8ff22 46%,#fff3 50%,#e7c3ff22 54%,transparent 62%);
+  background-size:260% 100%;background-position:calc(100% - var(--mx)) 0;mix-blend-mode:screen;
+  opacity:calc(.35 + var(--i)*.35)}
+.grain{opacity:.16;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+</style>
+</head>
+<body>
+<main class="wrap" id="wrap">
+  <div class="shadow"></div>
+  <article class="card" id="card">
+    <div class="face">
+      <div class="layer etch"></div>
+      <div class="layer holo"></div>
+      <div class="layer near"><div class="layer flakes"></div></div>
+      <div class="layer scrim"></div>
+      <div class="content">
+        <div class="cat">CONQUISTA ESPECIAL</div>
+
+        <svg class="emblem" viewBox="-100 -100 200 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="au" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#fff4c9"/><stop offset=".35" stop-color="#c99a46"/>
+              <stop offset=".6" stop-color="#fff0bd"/><stop offset="1" stop-color="#8a6529"/>
+            </linearGradient>
+            <radialGradient id="core">
+              <stop stop-color="#a98bff" stop-opacity=".9"/><stop offset=".45" stop-color="#4330b8" stop-opacity=".6"/>
+              <stop offset="1" stop-color="#101238" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <g style="--d:-3px" fill="none">
+            <circle r="92" fill="url(#core)"/>
+            <circle r="83" stroke="url(#au)" stroke-width=".7"/>
+            <circle r="78" stroke="#c9d4ff" stroke-opacity=".6" stroke-width="4" stroke-dasharray=".7 7.47"/>
+            <path d="M0-72 62-36V36L0 72-62 36V-36Z" stroke="url(#au)" stroke-width="2.2" fill="#0b0d2bb3"/>
+            <path d="M0-65 56-32.5V32.5L0 65-56 32.5V-32.5Z" stroke="#8f7cff" stroke-width=".7"/>
+          </g>
+          <g style="--d:2px" fill="none" stroke="#9fe9ff" stroke-width=".8" opacity=".85">
+            <ellipse rx="76" ry="25" transform="rotate(30)"/>
+            <ellipse rx="76" ry="25" transform="rotate(-30)"/>
+            <g fill="#e9fbff" stroke="none"><circle cx="65.8" cy="38" r="2.6"/><circle cx="-65.8" cy="38" r="2.6"/><circle cx="-54" cy="-45" r="1.8"/></g>
+          </g>
+          <g style="--d:5px">
+            <path d="M0-62 9-25 35-41 21-13 56-6 21 3 30 28 0 12-30 28-21 3-56-6-21-13-35-41-9-25Z" fill="url(#au)" opacity=".8"/>
+            <path d="M-48 29Q-23 22 0 39Q23 22 48 29L43 47Q21 41 0 56Q-21 41-43 47Z" fill="#11122e" stroke="url(#au)" stroke-width="2"/>
+            <path d="M-39 34Q-19 32 0 45Q19 32 39 34M0 39V55" fill="none" stroke="url(#au)" stroke-width="1"/>
+          </g>
+          <g style="--d:8px" stroke="#fff" stroke-opacity=".55" stroke-width=".6" stroke-linejoin="round">
+            <path d="M0-49 27-13 0-5Z" fill="#b9a4ff"/><path d="M0-49-27-13 0-5Z" fill="#e4f6ff"/>
+            <path d="M-27-13 0 31 0-5Z" fill="#6c8dff"/><path d="M27-13 0 31 0-5Z" fill="#46279f"/>
+            <path d="M0-78 3-70 11-67 3-64 0-56-3-64-11-67-3-70Z" fill="#fff6d5" stroke="none"/>
+          </g>
+        </svg>
+
+        <div class="rarity"><i></i>LENDÁRIA<i></i></div>
+        <h1><span>MESTRE DO</span><span>CONHECIMENTO</span></h1>
+        <p>“Todo conhecimento adquirido é um novo poder desbloqueado. Esta conquista representa sua dedicação, evolução e jornada até a conclusão do curso.”</p>
+        <div class="done">CURSO CONCLUÍDO</div>
+      </div>
+      <div class="layer sweep"></div>
+      <div class="layer glare"></div>
+      <div class="layer grain"></div>
+    </div>
+  </article>
+</main>
+
+<script>
+(() => {
+  const wrap = document.getElementById('wrap'), card = document.getElementById('card');
+
+  // Texturas geradas no próprio arquivo: rosácea gravada e microcristais
+  const svg = body => `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420" preserveAspectRatio="none">${body}</svg>`)}")`;
+  let lines = '<g fill="none" stroke="#000" stroke-width=".55">';
+  for (let a = 0; a < 180; a += 7.5) lines += `<ellipse cx="150" cy="139" rx="230" ry="62" transform="rotate(${a} 150 139)"/>`;
+  for (let y = 270; y < 440; y += 9) lines += `<path opacity=".5" d="M0 ${y}L150 ${y - 34}L300 ${y}"/>`;
+  let dots = '', s = 7;
+  const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (let n = 0; n < 230; n++) {
+    const r = .4 + rnd() * rnd() * 2.2;
+    dots += `<path d="M${rnd() * 300} ${rnd() * 420}l${r} ${r}l${-r} ${r}l${-r} ${-r}z"/>`;
+  }
+  wrap.style.setProperty('--etch', svg(lines + '</g>'));
+  wrap.style.setProperty('--flakes', svg(dots));
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const touch = matchMedia('(hover: none)');
+  const MAX = 15;                                  // inclinação máxima, em graus
+  const rest = { x: -.36, y: -.6, i: 0 };          // luz em repouso, carta reta
+  const now = { ...rest, t: 0 }, goal = { ...rest, t: 0 }; // t = quanto inclinar
+  let active = false, frame = 0, last = 0;
+
+  function tick(time) {
+    const dt = Math.min(time - (last || time - 16), 50);
+    last = time;
+    const drift = touch.matches && !active && !reduce.matches;
+    if (drift) Object.assign(goal, { x: Math.sin(time / 1700) * .7, y: Math.cos(time / 2300) * .6, i: .25, t: .25 });
+
+    const k = 1 - Math.exp(-dt / (active ? 80 : 210)); // segue rápido, retorna devagar
+    let moving = false;
+    for (const key in goal) {
+      now[key] += (goal[key] - now[key]) * k;
+      if (Math.abs(goal[key] - now[key]) > .001) moving = true;
+      else now[key] = goal[key];
+    }
+    const m = reduce.matches ? 0 : 1;
+    const v = {
+      '--mx': (50 + now.x * 50).toFixed(1) + '%',
+      '--my': (50 + now.y * 50).toFixed(1) + '%',
+      '--x': (now.x * now.t * m).toFixed(3),
+      '--y': (now.y * now.t * m).toFixed(3),
+      '--i': now.i.toFixed(3),
+      '--rx': (-now.y * now.t * MAX * m).toFixed(2) + 'deg',
+      '--ry': (now.x * now.t * MAX * m).toFixed(2) + 'deg'
+    };
+    for (const name in v) wrap.style.setProperty(name, v[name]);
+
+    frame = moving || drift ? requestAnimationFrame(tick) : 0;
+    if (!frame) last = 0;
+  }
+  const run = () => { if (!frame) frame = requestAnimationFrame(tick); };
+  const clamp = n => Math.max(-1, Math.min(1, n));
+
+  function follow(e) {
+    const r = wrap.getBoundingClientRect();      // área fixa: não treme nas bordas
+    active = true;
+    Object.assign(goal, {
+      x: clamp((e.clientX - r.left) / r.width * 2 - 1),
+      y: clamp((e.clientY - r.top) / r.height * 2 - 1),
+      i: 1, t: 1
+    });
+    run();
+  }
+  function release() {
+    active = false;
+    Object.assign(goal, rest, { t: 0 });
+    run();
+  }
+  wrap.addEventListener('pointermove', follow);
+  wrap.addEventListener('pointerdown', follow);
+  wrap.addEventListener('pointerleave', release);
+  wrap.addEventListener('pointercancel', release);
+  wrap.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') release(); });
+  reduce.addEventListener('change', run);
+  touch.addEventListener('change', release);
+  run();
+})();
+</script>
+</body>
+</html>
