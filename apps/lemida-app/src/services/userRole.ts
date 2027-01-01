@@ -13,3 +13,12 @@ export async function userRole(user_id: string) {
 
     return response.data;
 };
+
+export async function createRoleAndUserGroup(user_id: string, code: string) {
+    const response = await api.post("/userRoleRouter/createRoleAndUserGroup", {
+        user_id,
+        code,
+    });
+
+    return response.data;
+}

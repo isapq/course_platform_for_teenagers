@@ -13,10 +13,6 @@ export const loginCardSx = {
         xs: "400px",
         md: "742px"
     },
-    height: {
-        xs: "700px",
-        md: "321px"
-    },
     borderRadius: "10px",
     display: "flex",
     flexDirection: {
