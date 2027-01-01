@@ -16,13 +16,27 @@ export async function createStepProgress (
     return response.data;
 }
 
-export async function findStepProgress (
-    step_id: string, 
+export async function findLastStepProgress (
     user_id: string,
 ) {
-    const response = await api.get("/stepProgress/findStepProgress", {
+    const response = await api.get("/stepProgress/findLastStepProgress", {
         params: {
-            step_id,
+            user_id,
+        }
+    });
+
+    if (!response) {
+        throw new Error("Erro ao tentar o progresso em step progress.")
+    };
+
+    return response.data;
+}
+
+export async function stepsProgress (
+    user_id: string,
+) {
+    const response = await api.get("/stepProgress/getStepsProgress", {
+        params: {
             user_id,
         }
     });

@@ -34,9 +34,14 @@ export function useDataCourse(course_id: string | undefined) {
         getDataCourse();
     }, [course_id]);
 
+    const countStepsDataCourse = dataCourse.reduce((total, item) => {
+        return total + (item.steps?.length ?? 0);
+    }, 0);
+
     return {
         dataCourse,
         dataCourseError,
-        dataCourseIsloading
+        dataCourseIsloading,
+        countStepsDataCourse
     };
 }

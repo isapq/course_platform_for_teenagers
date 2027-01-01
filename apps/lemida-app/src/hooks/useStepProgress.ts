@@ -1,17 +1,20 @@
 import {
-    findStepProgress as findStepProgressService,
-    createStepProgress as createStepProgressService
+    findLastStepProgress as findLastStepProgressService,
+    createStepProgress as createStepProgressService,
+    stepsProgress as stepsProgressService
 } from "@/services/stepProgress";
 import { useCallback, useEffect, useState } from "react";
 
-export function useStepProgress(step_id: string, user_id: string) {
+export function useStepProgress(step_id?: string | undefined, user_id?: string) {
     const [stepProgressError, setStepProgressError] = useState<string | null>(null);
     const [stepProgressLoading, setStepProgressLoading] = useState(false);
     const [stepProgressData, setStepProgressData] = useState<any>(null);
+    const [allStepsProgress, setAllStepsProgress] = useState<any[]>([]);
+    const [countSteps, setCountSteps] = useState<number>(0);
 
-    const loadStepProgress = useCallback(async () => {
-        if (!step_id || !user_id) {
-            setStepProgressError("ID da etapa ou do usuário vazio.");
+    const lastStepProgress = useCallback(async () => {
+        if (!user_id) {
+            setStepProgressError("ID do usuário vazio.");
             setStepProgressData(null);
             return;
         }
@@ -20,18 +23,16 @@ export function useStepProgress(step_id: string, user_id: string) {
         setStepProgressError(null);
 
         try {
-            const stepProgress = await findStepProgressService(
-                step_id,
+            const response = await findLastStepProgressService(
                 user_id
             );
 
-            if (!stepProgress || stepProgress.length === 0) {
-                setStepProgressError("Progresso da etapa não encontrado.");
+            if (!response?.stepProgress) {
                 setStepProgressData(null);
                 return;
             }
 
-            setStepProgressData(stepProgress);
+            setStepProgressData(response);
         } catch (err) {
             setStepProgressError(
                 err instanceof Error
@@ -41,11 +42,11 @@ export function useStepProgress(step_id: string, user_id: string) {
         } finally {
             setStepProgressLoading(false);
         }
-    }, [step_id, user_id]);
+    }, [user_id]);
 
     useEffect(() => {
-        loadStepProgress();
-    }, [loadStepProgress]);
+        lastStepProgress();
+    }, [lastStepProgress]);
 
     async function newStepProgress() {
         if (!step_id || !user_id) {
@@ -75,11 +76,49 @@ export function useStepProgress(step_id: string, user_id: string) {
         }
     }
 
+    const stepsProgress = useCallback(async () => {
+        if (!user_id) {
+            setStepProgressError("ID do usuário vazio.");
+            setStepProgressData(null);
+            return;
+        }
+
+        setStepProgressLoading(true);
+        setStepProgressError(null);
+
+        try {
+            const response = await stepsProgressService(
+                user_id
+            );
+
+            const steps = response?.stepProgress ?? [];
+
+            setCountSteps(steps.length);
+            setAllStepsProgress(steps);
+        } catch (err) {
+            setStepProgressError(
+                err instanceof Error
+                    ? err.message
+                    : "Erro desconhecido ao buscar o progresso da etapa."
+            );
+            setAllStepsProgress([]);
+        } finally {
+            setStepProgressLoading(false);
+        }
+    }, [user_id]);
+
+    useEffect(() => {
+        stepsProgress();
+    }, [stepsProgress]);
+
     return {
         stepProgressData,
         stepProgressLoading,
         stepProgressError,
-        loadStepProgress,
+        lastStepProgress,
         newStepProgress,
+        stepsProgress,
+        allStepsProgress,
+        countSteps
     };
 }

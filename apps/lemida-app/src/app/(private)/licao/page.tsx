@@ -3,26 +3,29 @@
 import { Box, FormControlLabel, Radio, Tabs, Tab, TextField, Typography, FormControl, FormLabel, RadioGroup, Button } from "@mui/material";
 import { useSearchParams } from "next/navigation"
 import { useGetContent } from "@/hooks/useGetContent";
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useMediaQuery } from "@mui/material";
 
 import { Loading } from "@/app/components/Loading";
-import { useEffect, useState } from "react";
 import { generateStorageFileSignedUrl } from "@/services/storage";
 import { useStepProgress } from "@/hooks/useStepProgress";
-import Image from "next/image";
 import { getAuth } from "@/lib/auth-storage";
-import { useRouter } from "next/navigation";
 import { useModal } from "@/app/components/modal";
-import { info } from "console";
-import { useMediaQuery } from "@mui/material";
+import { useInteractions } from "@/hooks/useInteractions";
+
 import theme from "@/theme";
+import { backButton, mainBox, typeSpacing } from "./styles";
 
 export default function licao() {
-    const [selectedOption, setSelectedOption] = useState<string | null>(null)
     const [tab, setTab] = useState(0);
     const [answer, setAnswer] = useState("");
     const [checked, setChecked] = useState(false);
     const searchParams = useSearchParams();
     const step_id = searchParams.get("step_id")
+    const is_finish_step = searchParams.get("isFinishStep");
     const { openModal } = useModal();
 
     const user_id = getAuth()?.user.id;
@@ -38,9 +41,12 @@ export default function licao() {
     } = useGetContent(step_id);
 
     const {
-        loadStepProgress,
         newStepProgress
     } = useStepProgress(step_id, user_id);
+
+    const {
+        newInteraction
+    } = useInteractions()
 
     const contentData = stepContentData?.organizerContent ?? {};
 
@@ -215,32 +221,37 @@ export default function licao() {
     async function handleCompleteActivity() {
         try {
             await newStepProgress();
-        } catch (error) {
-            const message = error instanceof Error
-                ? error.response.data.message
-                : "Ocorreu um erro inesperado.";
+
+            if (is_finish_step) {
+                newInteraction(step_id, user_id, 'finish_course')
+            };
+
+            router.push("/aprendizado");
+        } catch (error: any) {
+            const message =
+                error?.response?.data?.message ??
+                error?.message ??
+                "Ocorreu um erro inesperado.";
 
             console.error("Erro ao concluir a atividade:", message);
 
             openModal(message, "info");
         }
-
-        router.push("/aprendizado");
     }
 
     return (
-        <Box
-            sx={{
-                bgcolor: "primary.main",
-                borderRadius: "10px",
-                padding: "30px 30px 30px 30px",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "90px",
-            }}
-        >
+        <Box sx={mainBox}>
+            <Box
+                sx={backButton}
+                onClick={() => router.push("/aprendizado")}
+            >
+                <ArrowBackIcon
+                    sx={{
+                        marginTop: "13px",
+                        marginLeft: "25px"
+                    }} 
+                />
+            </Box>
             <>
                 <Tabs
                     value={tab}
@@ -338,18 +349,7 @@ export default function licao() {
                         )}
 
                         {item.type === 'spacing' && (
-                            <Box
-                                sx={{
-                                    border: "solid 1px #4375ff",
-                                    backgroundColor: "#0030b3",
-                                    borderRadius: "15px",
-                                    display: "flex",
-                                    flexDirection: "column",
-                                    alignItems: "center",
-                                    width:"auto",
-                                    padding: "2px 2px 2px 2px"
-                                }}
-                            >
+                            <Box sx={typeSpacing}>
                                 <Typography
                                     sx={{
                                         fontSize: isMd ? "40px" : "22px",
