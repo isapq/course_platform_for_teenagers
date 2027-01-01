@@ -39,8 +39,6 @@ function buildPath(points: Point[]) {
 }
 
 // Desenha uma trilha entre os filhos marcados com "data-trail-point".
-// A posição de cada um é medida na tela, então a trilha acompanha
-// qualquer mudança de margem ou de quantidade de itens.
 export default function StepTrail({ children }: { children: ReactNode }) {
     const boxRef = useRef<HTMLDivElement>(null);
     const [path, setPath] = useState("");
